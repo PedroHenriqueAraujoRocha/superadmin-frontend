@@ -1,0 +1,89 @@
+<a class="skip-link" href="#conteudo" (click)="skipToContent($event)">Pular para o conteúdo</a>
+
+<mat-sidenav-container class="shell" autosize>
+  <mat-sidenav
+    class="sidebar"
+    [class.sidebar--collapsed]="collapsed() && !isMobile()"
+    [mode]="isMobile() ? 'over' : 'side'"
+    [opened]="isMobile() ? drawerOpen() : true"
+    (closedStart)="drawerOpen.set(false)"
+    [fixedInViewport]="isMobile()"
+    aria-label="Menu principal"
+  >
+    <div class="brand">
+      <mat-icon aria-hidden="true">restaurant</mat-icon>
+      @if (!collapsed() || isMobile()) {
+        <span>Easy Eats Admin</span>
+      }
+    </div>
+
+    <nav aria-label="Navegação principal">
+      <mat-nav-list>
+        @for (item of navItems; track item.path) {
+          <a
+            mat-list-item
+            [routerLink]="item.path"
+            routerLinkActive="active"
+            #rla="routerLinkActive"
+            [activated]="rla.isActive"
+            [attr.aria-current]="rla.isActive ? 'page' : null"
+            [matTooltip]="item.label"
+            [matTooltipDisabled]="!collapsed() || isMobile()"
+            matTooltipPosition="right"
+            (click)="onNavigate()"
+          >
+            <mat-icon matListItemIcon aria-hidden="true">{{ item.icon }}</mat-icon>
+            @if (!collapsed() || isMobile()) {
+              <span matListItemTitle>{{ item.label }}</span>
+            } @else {
+              <span class="visually-hidden">{{ item.label }}</span>
+            }
+          </a>
+        }
+      </mat-nav-list>
+    </nav>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="content">
+    <mat-toolbar class="topbar">
+      <button
+        mat-icon-button
+        type="button"
+        (click)="toggleNav()"
+        [attr.aria-label]="isMobile() ? 'Abrir menu' : collapsed() ? 'Expandir menu' : 'Recolher menu'"
+        [attr.aria-expanded]="isMobile() ? drawerOpen() : !collapsed()"
+      >
+        <mat-icon aria-hidden="true">{{ isMobile() ? 'menu' : collapsed() ? 'menu_open' : 'menu' }}</mat-icon>
+      </button>
+
+      <span class="topbar__title">{{ pageTitle() }}</span>
+      <span class="spacer"></span>
+
+      @if (username()) {
+        <span class="topbar__user">
+          <mat-icon aria-hidden="true">account_circle</mat-icon>
+          <span class="topbar__username">{{ username() }}</span>
+        </span>
+      }
+
+      <button
+        mat-icon-button
+        type="button"
+        (click)="theme.toggle()"
+        [attr.aria-label]="theme.theme() === 'escuro' ? 'Usar tema claro' : 'Usar tema escuro'"
+        [matTooltip]="theme.theme() === 'escuro' ? 'Tema claro' : 'Tema escuro'"
+      >
+        <mat-icon aria-hidden="true">{{ theme.theme() === 'escuro' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+      </button>
+
+      <button mat-button type="button" (click)="logout()">
+        <mat-icon aria-hidden="true">logout</mat-icon>
+        Sair
+      </button>
+    </mat-toolbar>
+
+    <main id="conteudo" #main tabindex="-1">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

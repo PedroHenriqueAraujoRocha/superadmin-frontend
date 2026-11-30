@@ -1,0 +1,60 @@
+<div class="page">
+  @if (loading()) {
+    <app-page-header heading="Detalhe do cliente" />
+    <app-skeleton-rows [rows]="6" [columns]="2" />
+  } @else if (notFound()) {
+    <app-page-header heading="Cliente não encontrado" />
+    <div class="inline-alert" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>
+      <p>Cliente não encontrado.</p>
+      <a routerLink="/clientes">Voltar para a lista de clientes</a>
+    </div>
+  } @else if (loadError()) {
+    <app-page-header heading="Detalhe do cliente" />
+    <div class="inline-alert" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>
+      <p>{{ loadError() }}</p>
+      <button mat-button type="button" (click)="load()">Tentar novamente</button>
+    </div>
+  } @else if (client(); as c) {
+    <app-page-header [heading]="c.razaoSocial" [subtitle]="c.nomeFantasia || undefined">
+      <a mat-button routerLink="/clientes"><mat-icon aria-hidden="true">arrow_back</mat-icon> Voltar</a>
+      @if (c.status === 'ATIVO') {
+        <a mat-stroked-button [routerLink]="['/clientes', c.id, 'editar']"><mat-icon aria-hidden="true">edit</mat-icon> Editar</a>
+        <button mat-flat-button type="button" class="danger-button" (click)="inactivate(c)">
+          <mat-icon aria-hidden="true">block</mat-icon> Inativar
+        </button>
+      }
+    </app-page-header>
+
+    @if (c.status === 'INATIVO') {
+      <div class="inline-alert info" role="note">
+        <mat-icon aria-hidden="true">info</mat-icon>
+        <p>Este cliente está inativo. O serviço de clientes ainda não oferece reativação.</p>
+      </div>
+    }
+
+    <mat-card appearance="outlined">
+      <mat-card-content>
+        <dl>
+          <dt>Razão social</dt>
+          <dd>{{ c.razaoSocial }}</dd>
+          <dt>Nome fantasia</dt>
+          <dd>{{ c.nomeFantasia || '—' }}</dd>
+          <dt>CNPJ</dt>
+          <dd>{{ c.cnpj | cnpjMask }}</dd>
+          <dt>E-mail</dt>
+          <dd>{{ c.email }}</dd>
+          <dt>Telefone</dt>
+          <dd>{{ c.telefone || '—' }}</dd>
+          <dt>Status</dt>
+          <dd><app-status-chip [status]="c.status" /></dd>
+          <dt>Data de cadastro</dt>
+          <dd>{{ c.dataCadastro | date: 'dd/MM/yyyy HH:mm' }}</dd>
+          <dt>Última atualização</dt>
+          <dd>{{ c.dataAtualizacao | date: 'dd/MM/yyyy HH:mm' }}</dd>
+        </dl>
+      </mat-card-content>
+    </mat-card>
+  }
+</div>

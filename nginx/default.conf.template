@@ -1,0 +1,63 @@
+# =============================================================================
+# nginx do Painel (Proxy_Reverso, Requisito 19).
+#
+# A imagem oficial do nginx processa este arquivo ao iniciar o contêiner,
+# trocando ${GATEWAY_URL} e ${NGINX_RESOLVER} pelos valores das variáveis
+# de ambiente (envsubst). Variáveis do próprio nginx ($uri, $host...) não são
+# afetadas, porque não existem como variáveis de ambiente.
+# =============================================================================
+
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+
+    # Servidor DNS usado para achar o Gateway. Com o endereço numa variável
+    # ($gateway), o nginx resolve o nome a cada requisição: se o Gateway estiver
+    # fora do ar quando o contêiner subir, o painel continua no ar (Requisito 19.7).
+    resolver ${NGINX_RESOLVER} valid=30s ipv6=off;
+
+    # ---------------------------------------------------------------- API
+    # Tudo em /api/ vai para o Gateway com o caminho original (Requisito 19.3).
+    # O Gateway remove o prefixo /api/{serviço} e repassa ao microsserviço.
+    # "^~" faz esta regra vencer as regras com expressão regular abaixo
+    # (sem isso, /api/arquivo.js cairia na regra de arquivos estáticos).
+    location ^~ /api/ {
+        set $gateway ${GATEWAY_URL};
+        proxy_pass $gateway;
+
+        proxy_http_version 1.1;
+        proxy_set_header Host $proxy_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        # O cabeçalho Authorization é repassado por padrão; deixado explícito para documentar.
+        proxy_set_header Authorization $http_authorization;
+
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 30s;
+    }
+
+    # ------------------------------------------------- arquivos estáticos
+    # Arquivos com hash no nome (main-ABC123.js) nunca mudam: cache de 1 ano (Requisito 19.5).
+    location ~* \.(?:js|css|woff2?|ttf|eot|svg|png|jpg|jpeg|gif|ico|webp)$ {
+        try_files $uri =404;
+        expires 1y;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        access_log off;
+    }
+
+    # ------------------------------------------------------------ SPA
+    # Qualquer outra rota (/clientes, /produtos/3/editar...) devolve o index.html,
+    # e o roteador do Angular decide a tela (Requisito 19.2).
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    # index.html sem cache, para o navegador sempre pegar a versão nova após um deploy.
+    location = /index.html {
+        add_header Cache-Control "no-cache, no-store, must-revalidate";
+        add_header X-Content-Type-Options "nosniff";
+        add_header Referrer-Policy "same-origin";
+    }
+}

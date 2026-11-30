@@ -1,0 +1,69 @@
+<main class="login">
+  <button
+    mat-icon-button
+    type="button"
+    class="theme-toggle"
+    (click)="theme.toggle()"
+    [attr.aria-label]="theme.theme() === 'escuro' ? 'Usar tema claro' : 'Usar tema escuro'"
+    [matTooltip]="theme.theme() === 'escuro' ? 'Tema claro' : 'Tema escuro'"
+  >
+    <mat-icon aria-hidden="true">{{ theme.theme() === 'escuro' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+  </button>
+
+  <mat-card appearance="outlined" class="login__card">
+    @if (loading()) {
+      <mat-progress-bar mode="indeterminate" aria-label="Entrando" />
+    }
+    <mat-card-content>
+      <div class="login__brand">
+        <mat-icon aria-hidden="true">restaurant</mat-icon>
+        <span>Easy Eats</span>
+      </div>
+      <h1 tabindex="-1">Entrar no painel</h1>
+      <p class="login__subtitle">Área administrativa interna</p>
+
+      @if (errorMessage()) {
+        <div class="inline-alert" role="alert">
+          <mat-icon aria-hidden="true">error</mat-icon>
+          <p>{{ errorMessage() }}</p>
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <mat-form-field>
+          <mat-label>Usuário</mat-label>
+          <input matInput formControlName="username" autocomplete="username" required />
+          @if (form.controls.username.hasError('required')) {
+            <mat-error>Informe o usuário</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Senha</mat-label>
+          <input
+            matInput
+            formControlName="password"
+            [type]="showPassword() ? 'text' : 'password'"
+            autocomplete="current-password"
+            required
+          />
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="showPassword.set(!showPassword())"
+            [attr.aria-label]="showPassword() ? 'Ocultar senha' : 'Mostrar senha'"
+            [attr.aria-pressed]="showPassword()"
+          >
+            <mat-icon aria-hidden="true">{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (form.controls.password.hasError('required')) {
+            <mat-error>Informe a senha</mat-error>
+          }
+        </mat-form-field>
+
+        <button mat-flat-button type="submit" class="login__submit" [disabled]="loading()">Entrar</button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</main>

@@ -1,0 +1,136 @@
+<div class="page">
+  <app-page-header heading="Produtos/Planos" subtitle="Planos BASIC, PLUS e PREMIUM de cada categoria">
+    <a mat-flat-button routerLink="/produtos/novo">
+      <mat-icon aria-hidden="true">add</mat-icon>
+      Novo produto
+    </a>
+  </app-page-header>
+
+  <div class="filters" role="search" aria-label="Filtrar produtos">
+    <mat-form-field>
+      <mat-label>Buscar por nome</mat-label>
+      <input matInput [formControl]="buscaControl" />
+      <mat-icon matSuffix aria-hidden="true">search</mat-icon>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Categoria</mat-label>
+      <mat-select [formControl]="categoriaControl">
+        <mat-option [value]="null">Todas</mat-option>
+        @for (c of categories(); track c.id) {
+          <mat-option [value]="c.id">{{ c.nome }}{{ c.status === 'INATIVO' ? ' (inativa)' : '' }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Plano</mat-label>
+      <mat-select [formControl]="planoControl">
+        <mat-option [value]="null">Todos</mat-option>
+        @for (p of planos; track p) {
+          <mat-option [value]="p">{{ p }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Status</mat-label>
+      <mat-select [formControl]="statusControl">
+        <mat-option [value]="null">Todos</mat-option>
+        <mat-option value="ATIVO">Ativo</mat-option>
+        <mat-option value="INATIVO">Inativo</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  @if (state().status === 'loading') {
+    <app-skeleton-rows [rows]="6" [columns]="isMobile() ? 2 : 5" />
+  } @else if (error(); as err) {
+    <div class="inline-alert" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>
+      <p>{{ err.message }}</p>
+      <button mat-button type="button" (click)="retry()">Tentar novamente</button>
+    </div>
+  } @else if (filtered().length === 0) {
+    @if (hasFilters()) {
+      <app-empty-state icon="search_off" heading="Nenhum produto corresponde aos filtros">
+        <button mat-stroked-button type="button" (click)="clearFilters()">Limpar filtros</button>
+      </app-empty-state>
+    } @else {
+      <app-empty-state icon="sell" heading="Nenhum produto cadastrado" message="Cadastre os planos oferecidos para cada categoria.">
+        <a mat-flat-button routerLink="/produtos/novo">Cadastrar produto</a>
+      </app-empty-state>
+    }
+  } @else {
+    @if (isMobile()) {
+      <ul class="card-list" aria-label="Produtos">
+        @for (p of page().items; track p.id) {
+          <li class="record-card">
+            <h2 class="record-card__title">{{ p.productIdentifier }} · {{ p.nome }}</h2>
+            <dl>
+              <dt>Categoria</dt>
+              <dd>{{ p.categoriaNome }}</dd>
+              <dt>Preço</dt>
+              <dd>{{ p.preco | brl }}</dd>
+              <dt>Status</dt>
+              <dd><app-status-chip [status]="p.status ?? 'ATIVO'" /></dd>
+            </dl>
+            <div class="record-card__actions">
+              <a mat-button [routerLink]="['/produtos', p.id, 'editar']">Editar</a>
+              @if ((p.status ?? 'ATIVO') === 'ATIVO') {
+                <button mat-button type="button" (click)="inactivate(p)">Inativar</button>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="table-wrapper">
+        <table mat-table [dataSource]="page().items" aria-label="Produtos">
+          <ng-container matColumnDef="plano">
+            <th mat-header-cell *matHeaderCellDef scope="col">Plano</th>
+            <td mat-cell *matCellDef="let p"><strong>{{ p.productIdentifier }}</strong></td>
+          </ng-container>
+          <ng-container matColumnDef="nome">
+            <th mat-header-cell *matHeaderCellDef scope="col">Nome</th>
+            <td mat-cell *matCellDef="let p">{{ p.nome }}</td>
+          </ng-container>
+          <ng-container matColumnDef="categoria">
+            <th mat-header-cell *matHeaderCellDef scope="col">Categoria</th>
+            <td mat-cell *matCellDef="let p">{{ p.categoriaNome }}</td>
+          </ng-container>
+          <ng-container matColumnDef="preco">
+            <th mat-header-cell *matHeaderCellDef scope="col">Preço</th>
+            <td mat-cell *matCellDef="let p">{{ p.preco | brl }}</td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef scope="col">Status</th>
+            <td mat-cell *matCellDef="let p"><app-status-chip [status]="p.status ?? 'ATIVO'" /></td>
+          </ng-container>
+          <ng-container matColumnDef="acoes">
+            <th mat-header-cell *matHeaderCellDef scope="col" class="cell-actions">Ações</th>
+            <td mat-cell *matCellDef="let p" class="cell-actions">
+              <a mat-icon-button [routerLink]="['/produtos', p.id, 'editar']" [attr.aria-label]="'Editar ' + p.nome" matTooltip="Editar">
+                <mat-icon aria-hidden="true">edit</mat-icon>
+              </a>
+              @if ((p.status ?? 'ATIVO') === 'ATIVO') {
+                <button mat-icon-button type="button" (click)="inactivate(p)" [attr.aria-label]="'Inativar ' + p.nome" matTooltip="Inativar">
+                  <mat-icon aria-hidden="true">block</mat-icon>
+                </button>
+              }
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="columns"></tr>
+          <tr mat-row *matRowDef="let row; columns: columns"></tr>
+        </table>
+      </div>
+    }
+
+    <mat-paginator
+      [length]="filtered().length"
+      [pageIndex]="page().pageIndex"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="pageSizes"
+      [showFirstLastButtons]="true"
+      (page)="onPage($event)"
+      aria-label="Paginação de produtos"
+    />
+  }
+</div>

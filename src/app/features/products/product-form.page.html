@@ -1,0 +1,86 @@
+<div class="page">
+  <app-page-header [heading]="isEdit ? 'Editar produto' : 'Novo produto'" />
+
+  @if (loading()) {
+    <app-skeleton-rows [rows]="4" [columns]="2" />
+  } @else if (loadError()) {
+    <div class="inline-alert" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>
+      <p>{{ loadError() }}</p>
+      <a routerLink="/produtos">Voltar para a lista de produtos</a>
+    </div>
+  } @else {
+    @if (inactiveCurrentCategory(); as cat) {
+      <div class="inline-alert" role="alert">
+        <mat-icon aria-hidden="true">warning</mat-icon>
+        <p>A categoria atual deste produto, "{{ cat.nome }}", está inativa. Selecione uma categoria ativa para salvar.</p>
+      </div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="form-grid">
+        <mat-form-field>
+          <mat-label>Plano</mat-label>
+          <mat-select formControlName="productIdentifier" required>
+            @for (p of planos; track p) {
+              <mat-option [value]="p">{{ p }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ errorMessage(form.controls.productIdentifier.errors, { required: 'Selecione o plano' }) }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Categoria</mat-label>
+          <mat-select formControlName="categoriaId" required>
+            @if (inactiveCurrentCategory(); as cat) {
+              <mat-option [value]="cat.id" disabled>{{ cat.nome }} (inativa)</mat-option>
+            }
+            @for (c of activeCategories(); track c.id) {
+              <mat-option [value]="c.id">{{ c.nome }}</mat-option>
+            }
+          </mat-select>
+          @if (activeCategories().length === 0) {
+            <mat-hint>Nenhuma categoria ativa. <a routerLink="/categorias/nova">Cadastre uma categoria</a>.</mat-hint>
+          }
+          <mat-error>{{ errorMessage(form.controls.categoriaId.errors, { required: 'Selecione a categoria' }) }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field class="full">
+          <mat-label>Nome</mat-label>
+          <input matInput formControlName="nome" required />
+          <mat-error>{{ errorMessage(form.controls.nome.errors, { required: 'Informe o nome' }) }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field class="full">
+          <mat-label>Descrição</mat-label>
+          <textarea matInput formControlName="descricao" rows="3" required></textarea>
+          <mat-error>{{ errorMessage(form.controls.descricao.errors, { required: 'Informe a descrição' }) }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Preço</mat-label>
+          <span matTextPrefix>R$&nbsp;</span>
+          <input matInput formControlName="preco" inputmode="decimal" placeholder="0,00" (blur)="formatPrice()" required />
+          <mat-hint>Use vírgula para os centavos, por exemplo 99,90.</mat-hint>
+          <mat-error>{{ errorMessage(form.controls.preco.errors, { required: 'Informe o preço' }) }}</mat-error>
+        </mat-form-field>
+
+        @if (isEdit) {
+          <mat-form-field>
+            <mat-label>Status</mat-label>
+            <mat-select formControlName="status">
+              <mat-option value="ATIVO">Ativo</mat-option>
+              <mat-option value="INATIVO">Inativo</mat-option>
+            </mat-select>
+            <mat-hint>Escolha "Ativo" para reativar o produto.</mat-hint>
+          </mat-form-field>
+        }
+      </div>
+
+      <div class="form-actions">
+        <a mat-button routerLink="/produtos">Cancelar</a>
+        <button mat-flat-button type="submit" [disabled]="saving()">{{ saving() ? 'Salvando…' : 'Salvar' }}</button>
+      </div>
+    </form>
+  }
+</div>

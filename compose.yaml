@@ -1,0 +1,18 @@
+# =============================================================================
+# Sobe o Painel em um contêiner (Requisito 19.6).
+#   docker compose up --build
+#   Acesse http://localhost:4200 (ou a porta definida em PANEL_PORT).
+#
+# O Gateway (serviço base) roda fora deste compose. Dentro do contêiner,
+# "localhost" é o próprio contêiner; por isso o padrão aponta para
+# host.docker.internal, que no Docker Desktop significa "a máquina host".
+# =============================================================================
+services:
+  superadmin-frontend:
+    build: .
+    container_name: easyeats-superadmin
+    environment:
+      GATEWAY_URL: ${GATEWAY_URL:-http://host.docker.internal:8080}
+      NGINX_RESOLVER: ${NGINX_RESOLVER:-127.0.0.11}
+    ports:
+      - "${PANEL_PORT:-4200}:80"

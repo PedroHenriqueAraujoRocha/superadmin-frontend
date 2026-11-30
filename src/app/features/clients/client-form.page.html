@@ -1,0 +1,64 @@
+<div class="page">
+  <app-page-header [heading]="isEdit ? 'Editar cliente' : 'Novo cliente'" />
+
+  @if (loading()) {
+    <app-skeleton-rows [rows]="4" [columns]="2" />
+  } @else if (loadError()) {
+    <div class="inline-alert" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>
+      <p>{{ loadError() }}</p>
+      <a routerLink="/clientes">Voltar para a lista de clientes</a>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="form-grid">
+        <mat-form-field class="full">
+          <mat-label>Razão social</mat-label>
+          <input matInput formControlName="razaoSocial" maxlength="150" required />
+          <mat-error>{{ errorMessage(form.controls.razaoSocial.errors, { required: 'Informe a razão social' }) }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field class="full">
+          <mat-label>Nome fantasia</mat-label>
+          <input matInput formControlName="nomeFantasia" maxlength="150" />
+          <mat-error>{{ errorMessage(form.controls.nomeFantasia.errors) }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>CNPJ</mat-label>
+          <input
+            matInput
+            formControlName="cnpj"
+            appCnpjMask
+            [readonly]="isEdit"
+            placeholder="XX.XXX.XXX/XXXX-XX"
+            autocomplete="off"
+            maxlength="18"
+            [required]="!isEdit"
+          />
+          <mat-hint>{{ isEdit ? 'O CNPJ não pode ser alterado.' : 'Aceita letras e números (CNPJ alfanumérico).' }}</mat-hint>
+          <mat-error>{{ errorMessage(form.controls.cnpj.errors, { required: 'Informe o CNPJ' }) }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Telefone</mat-label>
+          <input matInput formControlName="telefone" type="tel" autocomplete="tel" maxlength="20" />
+          <mat-error>{{ errorMessage(form.controls.telefone.errors) }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field class="full">
+          <mat-label>E-mail</mat-label>
+          <input matInput formControlName="email" type="email" autocomplete="email" maxlength="150" required />
+          <mat-error>{{ errorMessage(form.controls.email.errors, { required: 'Informe o e-mail' }) }}</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="form-actions">
+        <a mat-button [routerLink]="isEdit ? ['/clientes', id()] : ['/clientes']">Cancelar</a>
+        <button mat-flat-button type="submit" [disabled]="saving()">
+          {{ saving() ? 'Salvando…' : 'Salvar' }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

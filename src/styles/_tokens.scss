@@ -1,0 +1,24 @@
+/*
+ * Tokens do design system do Painel (escala de 4 px, raios e cores de apoio).
+ * As cores principais (primária, superfície, texto) vêm do tema Material 3.
+ */
+
+// Espaçamento
+$space-1: 4px;
+$space-2: 8px;
+$space-3: 12px;
+$space-4: 16px;
+$space-6: 24px;
+$space-8: 32px;
+
+// Raios
+$radius-md: 8px;
+$radius-lg: 12px;
+
+// Anel de foco: alto contraste nos dois temas
+$focus-light: #8a3200;
+$focus-dark: #ffb595;
+
+// Sucesso (snackbar e etiqueta "Ativo"), com contraste AA nos dois temas
+$success-container: light-dark(#c8e6c9, #1b5e20);
+$on-success-container: light-dark(#0b3d0f, #e8f5e9);

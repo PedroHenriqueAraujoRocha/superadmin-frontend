@@ -1,0 +1,260 @@
+/*
+ * Estilos globais do Painel.
+ *
+ * Tema: Angular Material 3 com `theme-type: color-scheme`. O Material gera as cores
+ * com a função CSS light-dark(), que escolhe a cor clara ou escura conforme a
+ * propriedade `color-scheme` do <html>. O ThemeService troca a classe
+ * .theme-light / .theme-dark no <html>; sem classe, vale a preferência do sistema.
+ */
+@use '@angular/material' as mat;
+@use 'tokens';
+// A fonte de ícones (material-symbols/outlined.css) é incluída pelo angular.json,
+// servida pelo próprio painel, sem CDN externo.
+
+html {
+  color-scheme: light dark;
+
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$orange-palette,
+        tertiary: mat.$green-palette,
+        theme-type: color-scheme,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+
+  // Ajustes finos de componentes: raio dos campos e dos diálogos (tokens do design system).
+  @include mat.dialog-overrides(
+    (
+      container-shape: 12px,
+    )
+  );
+  @include mat.card-overrides(
+    (
+      elevated-container-shape: 8px,
+      outlined-container-shape: 8px,
+    )
+  );
+}
+
+html.theme-light {
+  color-scheme: light;
+}
+
+html.theme-dark {
+  color-scheme: dark;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+}
+
+/* Indicador de foco visível em todos os elementos interativos (Requisito 16.2). */
+:focus-visible {
+  outline: 3px solid var(--ee-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Títulos que recebem foco programático após navegação não precisam do anel de foco. */
+h1[tabindex='-1']:focus {
+  outline: none;
+}
+
+/* Áreas de toque mínimas de 44 x 44 px em telas pequenas (Requisito 15.4). */
+@media (max-width: 959.98px) {
+  .mat-mdc-button-base,
+  .mat-mdc-icon-button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* Texto visível apenas para leitores de tela. */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Layout padrão das páginas. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: tokens.$space-4;
+  padding: tokens.$space-6;
+  max-width: 1400px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  width: 100%;
+
+  @media (max-width: 959.98px) {
+    padding: tokens.$space-4;
+  }
+}
+
+/* Barra de filtros das listagens. */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: tokens.$space-3;
+  align-items: flex-start;
+
+  mat-form-field {
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+}
+
+/* Grade de formulários: duas colunas em telas largas e uma coluna no celular (Requisito 15.3). */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 tokens.$space-4;
+
+  .full {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 959.98px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.form-actions {
+  display: flex;
+  gap: tokens.$space-3;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: tokens.$space-2;
+}
+
+/* Tabelas: rolagem interna, nunca da página inteira (Requisito 15.1). */
+.table-wrapper {
+  overflow-x: auto;
+  border-radius: tokens.$radius-md;
+  border: 1px solid var(--mat-sys-outline-variant);
+
+  table {
+    width: 100%;
+  }
+}
+
+.cell-actions {
+  white-space: nowrap;
+  text-align: right;
+}
+
+/* Cartões empilhados das listagens no celular (Requisito 15.2). */
+.card-list {
+  display: flex;
+  flex-direction: column;
+  gap: tokens.$space-3;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.record-card {
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: tokens.$radius-md;
+  padding: tokens.$space-4;
+  background: var(--mat-sys-surface-container-low);
+  display: flex;
+  flex-direction: column;
+  gap: tokens.$space-2;
+
+  .record-card__title {
+    font: var(--mat-sys-title-medium);
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  dl {
+    margin: 0;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: tokens.$space-1 tokens.$space-3;
+  }
+
+  dt {
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .record-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: tokens.$space-2;
+    justify-content: flex-end;
+  }
+}
+
+/* Mensagem de alerta dentro da página (ex.: erro 409 ao inativar categoria). */
+.inline-alert {
+  display: flex;
+  gap: tokens.$space-3;
+  align-items: flex-start;
+  padding: tokens.$space-3 tokens.$space-4;
+  border-radius: tokens.$radius-md;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+
+  &.info {
+    background: var(--mat-sys-secondary-container);
+    color: var(--mat-sys-on-secondary-container);
+  }
+
+  p {
+    margin: 0;
+    flex: 1;
+  }
+
+  a {
+    color: inherit;
+    font-weight: 500;
+  }
+}
+
+/* Botão destrutivo (inativar/descartar) com cor de alerta (Requisito 14.3). */
+.danger-button.mat-mdc-unelevated-button:not(:disabled) {
+  background-color: var(--mat-sys-error);
+  color: var(--mat-sys-on-error);
+}
+
+/* Snackbars de sucesso e erro. */
+.snackbar-success {
+  --mat-snack-bar-container-color: #{tokens.$success-container};
+  --mat-snack-bar-supporting-text-color: #{tokens.$on-success-container};
+  --mat-snack-bar-button-color: #{tokens.$on-success-container};
+}
+
+.snackbar-error {
+  --mat-snack-bar-container-color: var(--mat-sys-error-container);
+  --mat-snack-bar-supporting-text-color: var(--mat-sys-on-error-container);
+  --mat-snack-bar-button-color: var(--mat-sys-on-error-container);
+}
+
+:root {
+  --ee-focus-ring: light-dark(#{tokens.$focus-light}, #{tokens.$focus-dark});
+}

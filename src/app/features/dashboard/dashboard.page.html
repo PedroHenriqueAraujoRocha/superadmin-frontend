@@ -1,0 +1,48 @@
+<div class="page">
+  <app-page-header
+    heading="Dashboard"
+    [subtitle]="lastUpdated() ? 'Atualizado às ' + (lastUpdated() | date: 'HH:mm:ss') : undefined"
+  >
+    <button mat-stroked-button type="button" (click)="refreshAll()">
+      <mat-icon aria-hidden="true">refresh</mat-icon>
+      Atualizar
+    </button>
+  </app-page-header>
+
+  <section aria-labelledby="indicadores">
+    <h2 id="indicadores" class="visually-hidden">Indicadores</h2>
+    <div class="indicators">
+      <app-indicator-card
+        label="Clientes ativos"
+        [state]="clientsActive()"
+        link="/clientes"
+        [queryParams]="{ status: 'ATIVO' }"
+        (retry)="load('clientsActive')"
+      />
+      <app-indicator-card
+        label="Clientes inativos"
+        [state]="clientsInactive()"
+        link="/clientes"
+        [queryParams]="{ status: 'INATIVO' }"
+        (retry)="load('clientsInactive')"
+      />
+      @for (plano of planos; track plano) {
+        <app-indicator-card
+          [label]="'Produtos ' + plano + ' ativos'"
+          [state]="productCount(plano)"
+          (retry)="load('products')"
+        />
+      }
+      <app-indicator-card label="Categorias ativas" [state]="categoriesActive()" (retry)="load('categories')" />
+    </div>
+  </section>
+
+  <section aria-labelledby="atalhos">
+    <h2 id="atalhos" class="section-title">Atalhos</h2>
+    <div class="shortcuts">
+      <a mat-flat-button routerLink="/clientes/novo"><mat-icon aria-hidden="true">add_business</mat-icon> Novo cliente</a>
+      <a mat-flat-button routerLink="/produtos/novo"><mat-icon aria-hidden="true">add</mat-icon> Novo produto</a>
+      <a mat-flat-button routerLink="/categorias/nova"><mat-icon aria-hidden="true">add</mat-icon> Nova categoria</a>
+    </div>
+  </section>
+</div>

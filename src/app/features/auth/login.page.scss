@@ -1,0 +1,58 @@
+.login {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+  position: relative;
+  background: var(--mat-sys-surface-container-low);
+}
+
+.theme-toggle {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+.login__card {
+  width: 100%;
+  max-width: 400px;
+  overflow: hidden;
+}
+
+mat-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px !important;
+}
+
+.login__brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mat-sys-primary);
+  font: var(--mat-sys-title-medium);
+}
+
+h1 {
+  font: var(--mat-sys-headline-small);
+  margin: 8px 0 0;
+}
+
+.login__subtitle {
+  margin: 0 0 8px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.login__submit {
+  height: 48px;
+}
