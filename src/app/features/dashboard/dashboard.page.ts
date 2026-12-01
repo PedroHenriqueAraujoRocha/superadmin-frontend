@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
-import { Observable, map } from 'rxjs';
+import { Observable, forkJoin, map } from 'rxjs';
 
 import { ClientApi } from '../../api/client.api';
 import { PLANOS, Plano, Status } from '../../api/models';
@@ -14,7 +14,7 @@ import { PageHeaderComponent } from '../../shared/ui/page-header.component';
 import { LoadState, failed, loading, ready } from '../../shared/util/load-state';
 import { IndicatorCardComponent } from './indicator-card.component';
 
-type IndicatorKey = 'clientsActive' | 'clientsInactive' | 'products' | 'categories';
+type IndicatorKey = 'clientsActive' | 'clientsInactive' | 'products' | 'categories' | 'establishments';
 
 /**
  * Dashboard (Requisito 5): números derivados das listagens existentes.
@@ -37,6 +37,8 @@ export class DashboardPage {
   protected readonly clientsInactive = signal<LoadState<number>>(loading());
   protected readonly productsByPlan = signal<LoadState<Record<Plano, number>>>(loading());
   protected readonly categoriesActive = signal<LoadState<number>>(loading());
+  /** Estabelecimentos ativos por plano: o uso por produto (serviço client) cruzado com o plano de cada produto. */
+  protected readonly establishmentsByPlan = signal<LoadState<Record<Plano, number>>>(loading());
   protected readonly lastUpdated = signal<Date | null>(null);
 
   constructor() {
@@ -49,6 +51,7 @@ export class DashboardPage {
     this.load('clientsInactive');
     this.load('products');
     this.load('categories');
+    this.load('establishments');
     this.lastUpdated.set(new Date());
   }
 
@@ -56,6 +59,18 @@ export class DashboardPage {
   protected productCount(plano: Plano): LoadState<number> {
     const state = this.productsByPlan();
     return state.status === 'ready' ? ready(state.value[plano]) : state;
+  }
+
+  /** Estabelecimentos ativos de um plano, no formato que o cartão espera. */
+  protected establishmentCount(plano: Plano): LoadState<number> {
+    const state = this.establishmentsByPlan();
+    return state.status === 'ready' ? ready(state.value[plano]) : state;
+  }
+
+  /** Total de estabelecimentos ativos (soma dos três planos). */
+  protected establishmentsTotal(): LoadState<number> {
+    const state = this.establishmentsByPlan();
+    return state.status === 'ready' ? ready(state.value.BASIC + state.value.PLUS + state.value.PREMIUM) : state;
   }
 
   /** Carrega (ou recarrega, em "Tentar novamente") um Indicador. */
@@ -78,6 +93,21 @@ export class DashboardPage {
             }),
           ),
           this.productsByPlan,
+        );
+      case 'establishments':
+        return this.run(
+          forkJoin({ products: this.productApi.listProducts(), usage: this.clientApi.productUsage() }).pipe(
+            map(({ products, usage }) => {
+              const planOf = new Map(products.map((p) => [p.id, p.productIdentifier]));
+              const counts: Record<Plano, number> = { BASIC: 0, PLUS: 0, PREMIUM: 0 };
+              for (const u of usage) {
+                const plano = planOf.get(u.produtoId);
+                if (plano) counts[plano] += u.total;
+              }
+              return counts;
+            }),
+          ),
+          this.establishmentsByPlan,
         );
       case 'categories':
         return this.run(

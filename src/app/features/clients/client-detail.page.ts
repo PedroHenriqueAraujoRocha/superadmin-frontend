@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, input, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -16,6 +16,7 @@ import { openConfirmDialog } from '../../shared/ui/confirm-dialog.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header.component';
 import { SkeletonRowsComponent } from '../../shared/ui/skeleton-rows.component';
 import { StatusChipComponent } from '../../shared/ui/status-chip.component';
+import { EstablishmentsSectionComponent } from './establishments/establishments-section.component';
 
 /** Detalhe e inativação de Cliente (Requisito 8). */
 @Component({
@@ -31,6 +32,7 @@ import { StatusChipComponent } from '../../shared/ui/status-chip.component';
     SkeletonRowsComponent,
     StatusChipComponent,
     CnpjMaskPipe,
+    EstablishmentsSectionComponent,
   ],
   templateUrl: './client-detail.page.html',
   styles: `
@@ -66,6 +68,9 @@ export class ClientDetailPage implements OnInit {
   private readonly notifications = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
 
+  /** Seção de estabelecimentos; recarregada quando o cliente é inativado (os estabelecimentos são inativados junto). */
+  private readonly establishments = viewChild(EstablishmentsSectionComponent);
+
   protected readonly client = signal<ClientResponse | null>(null);
   protected readonly loading = signal(true);
   protected readonly notFound = signal(false);
@@ -99,7 +104,7 @@ export class ClientDetailPage implements OnInit {
   protected inactivate(client: ClientResponse): void {
     openConfirmDialog(this.dialog, {
       title: 'Inativar cliente',
-      message: `Deseja inativar o cliente "${client.razaoSocial}"? O serviço de clientes não permite reativar depois.`,
+      message: `Deseja inativar o cliente "${client.razaoSocial}"? Os estabelecimentos dele também serão inativados e não é possível reativar depois.`,
       confirmLabel: 'Inativar',
       action: () => this.api.delete(client.id),
     })
@@ -109,6 +114,7 @@ export class ClientDetailPage implements OnInit {
         if (result.confirmed) {
           this.notifications.success('Cliente inativado');
           this.client.set({ ...client, status: 'INATIVO' });
+          this.establishments()?.reload();
         } else if ('error' in result) {
           this.notifications.error(asNormalizedError(result.error).message);
         }

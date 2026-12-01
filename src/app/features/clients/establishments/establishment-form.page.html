@@ -1,0 +1,89 @@
+<div class="page">
+  <app-page-header [heading]="isEdit ? 'Editar estabelecimento' : 'Novo estabelecimento'" [subtitle]="clientName() ?? undefined" />
+
+  @if (loading()) {
+    <app-skeleton-rows [rows]="4" [columns]="2" />
+  } @else if (loadError()) {
+    <div class="inline-alert" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>
+      <p>{{ loadError() }}</p>
+      <a [routerLink]="['/clientes', id()]">Voltar para o cliente</a>
+    </div>
+  } @else {
+    @if (productsFailed()) {
+      <div class="inline-alert" role="alert">
+        <mat-icon aria-hidden="true">error</mat-icon>
+        <p>Não foi possível carregar os produtos, então não dá para escolher o plano.</p>
+        <button mat-button type="button" (click)="loadProducts()">Tentar novamente</button>
+      </div>
+    }
+    @if (currentOption(); as current) {
+      @if (current.inactive) {
+        <div class="inline-alert" role="alert">
+          <mat-icon aria-hidden="true">warning</mat-icon>
+          <p>O produto atual deste estabelecimento ({{ current.label }}) está inativo. Você pode mantê-lo ou escolher outro produto ativo.</p>
+        </div>
+      }
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="form-grid">
+        <mat-form-field class="full">
+          <mat-label>Nome do estabelecimento</mat-label>
+          <input matInput formControlName="nome" maxlength="150" required />
+          <mat-error>{{ errorMessage(form.controls.nome.errors, { required: 'Informe o nome' }) }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Cidade</mat-label>
+          <input matInput formControlName="cidade" maxlength="100" autocomplete="address-level2" />
+          <mat-error>{{ errorMessage(form.controls.cidade.errors) }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>UF</mat-label>
+          <mat-select formControlName="uf">
+            <mat-option [value]="''">—</mat-option>
+            @for (uf of ufs; track uf) {
+              <mat-option [value]="uf">{{ uf }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ errorMessage(form.controls.uf.errors) }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field class="full">
+          <mat-label>Telefone</mat-label>
+          <input matInput formControlName="telefone" type="tel" autocomplete="tel" maxlength="20" />
+          <mat-error>{{ errorMessage(form.controls.telefone.errors) }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field class="full">
+          <mat-label>Produto/plano</mat-label>
+          <mat-select formControlName="produtoId" required>
+            @if (currentOption(); as current) {
+              <mat-option [value]="current.id">{{ current.label }}</mat-option>
+            }
+            @for (group of productGroups(); track group.categoria) {
+              <mat-optgroup [label]="group.categoria">
+                @for (p of group.products; track p.id) {
+                  <mat-option [value]="p.id">{{ p.productIdentifier }} · {{ p.preco | brl }} · {{ p.nome }}</mat-option>
+                }
+              </mat-optgroup>
+            }
+          </mat-select>
+          @if (isEdit && planWillChange()) {
+            <mat-hint>A troca de plano será registrada no histórico do estabelecimento.</mat-hint>
+          } @else {
+            <mat-hint>Somente produtos ativos podem ser escolhidos.</mat-hint>
+          }
+          <mat-error>{{ errorMessage(form.controls.produtoId.errors, { required: 'Selecione o produto' }) }}</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="form-actions">
+        <a mat-button [routerLink]="['/clientes', id()]">Cancelar</a>
+        <button mat-flat-button type="submit" [disabled]="saving()">{{ saving() ? 'Salvando…' : 'Salvar' }}</button>
+      </div>
+    </form>
+  }
+</div>

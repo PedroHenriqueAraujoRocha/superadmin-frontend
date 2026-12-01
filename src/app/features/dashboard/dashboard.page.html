@@ -34,6 +34,14 @@
         />
       }
       <app-indicator-card label="Categorias ativas" [state]="categoriesActive()" (retry)="load('categories')" />
+      <app-indicator-card label="Estabelecimentos ativos" [state]="establishmentsTotal()" (retry)="load('establishments')" />
+      @for (plano of planos; track plano) {
+        <app-indicator-card
+          [label]="'Estabelecimentos ' + plano"
+          [state]="establishmentCount(plano)"
+          (retry)="load('establishments')"
+        />
+      }
     </div>
   </section>
 

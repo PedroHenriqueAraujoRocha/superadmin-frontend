@@ -121,7 +121,15 @@ A resposta é 201 sem corpo. Depois disso, os demais usuários podem ser criados
 2. Usuário `admin`, senha `admin123` (ou a que você definiu).
 3. Você cai no Dashboard.
 
-Os dados de exemplo (categorias, produtos e clientes) não vêm prontos. Cadastre pelo painel: crie primeiro uma categoria (ex.: Pizzaria) e depois os planos BASIC, PLUS e PREMIUM dela.
+Os dados de exemplo não vêm prontos. Cadastre pelo painel, nesta ordem, porque cada passo depende do anterior:
+
+1. **Categorias:** crie uma categoria (ex.: Pizzaria).
+2. **Produtos/Planos:** crie os planos BASIC, PLUS e PREMIUM dela.
+3. **Clientes:** cadastre a empresa (ex.: CNPJ `11.222.333/0001-81`).
+4. **Detalhe do cliente > Estabelecimentos:** cadastre as lojas da empresa e escolha o plano de cada uma. Um cliente pode ter várias lojas, cada uma com um plano diferente (ou o mesmo).
+5. **Histórico de planos:** edite uma loja e troque o plano; o botão de histórico mostra os períodos de cada plano.
+
+Inativar um cliente inativa também as lojas dele. Inativar um produto só avisa quantas lojas ativas ainda o usam.
 
 ## 7. Verificação rápida
 

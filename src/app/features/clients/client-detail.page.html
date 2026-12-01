@@ -56,5 +56,7 @@
         </dl>
       </mat-card-content>
     </mat-card>
+
+    <app-establishments-section #establishments [clientId]="c.id" [clientActive]="c.status === 'ATIVO'" />
   }
 </div>

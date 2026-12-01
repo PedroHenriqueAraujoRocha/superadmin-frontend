@@ -1,0 +1,105 @@
+<section aria-labelledby="estabelecimentos-titulo" class="establishments">
+  <div class="establishments__header">
+    <div>
+      <h2 id="estabelecimentos-titulo">Estabelecimentos</h2>
+      <p class="establishments__hint">
+        Cada estabelecimento usa um produto/plano. {{ activeCount() }} ativo(s) de {{ establishments().length }}.
+      </p>
+    </div>
+    @if (clientActive()) {
+      <a mat-flat-button [routerLink]="['/clientes', clientId(), 'estabelecimentos', 'novo']">
+        <mat-icon aria-hidden="true">add</mat-icon>
+        Novo estabelecimento
+      </a>
+    }
+  </div>
+
+  @if (productsUnavailable() && !loading() && !error()) {
+    <div class="inline-alert info" role="status">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      <p>Não foi possível carregar os produtos. Os planos aparecem só com o número do produto.</p>
+    </div>
+  }
+
+  @if (loading()) {
+    <app-skeleton-rows [rows]="3" [columns]="isMobile() ? 2 : 4" />
+  } @else if (error()) {
+    <div class="inline-alert" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>
+      <p>{{ error() }}</p>
+      <button mat-button type="button" (click)="reload()">Tentar novamente</button>
+    </div>
+  } @else if (establishments().length === 0) {
+    <app-empty-state
+      icon="store"
+      heading="Nenhum estabelecimento cadastrado"
+      [message]="clientActive() ? 'Cadastre os estabelecimentos deste cliente e escolha o plano de cada um.' : 'Este cliente está inativo.'"
+    >
+      @if (clientActive()) {
+        <a mat-flat-button [routerLink]="['/clientes', clientId(), 'estabelecimentos', 'novo']">Cadastrar estabelecimento</a>
+      }
+    </app-empty-state>
+  } @else if (isMobile()) {
+    <ul class="card-list" aria-label="Estabelecimentos">
+      @for (e of establishments(); track e.id) {
+        <li class="record-card">
+          <h3 class="record-card__title">{{ e.nome }}</h3>
+          <dl>
+            <dt>Local</dt>
+            <dd>{{ place(e) }}</dd>
+            <dt>Produto</dt>
+            <dd>{{ product(e) }}</dd>
+            <dt>Status</dt>
+            <dd><app-status-chip [status]="e.status" /></dd>
+          </dl>
+          <div class="record-card__actions">
+            <button mat-button type="button" (click)="history(e)">Histórico</button>
+            @if (e.status === 'ATIVO') {
+              <a mat-button [routerLink]="['/clientes', clientId(), 'estabelecimentos', e.id, 'editar']">Editar</a>
+              <button mat-button type="button" (click)="inactivate(e)">Inativar</button>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <div class="table-wrapper">
+      <table mat-table [dataSource]="establishments()" aria-label="Estabelecimentos">
+        <ng-container matColumnDef="nome">
+          <th mat-header-cell *matHeaderCellDef scope="col">Nome</th>
+          <td mat-cell *matCellDef="let e">{{ e.nome }}</td>
+        </ng-container>
+        <ng-container matColumnDef="local">
+          <th mat-header-cell *matHeaderCellDef scope="col">Local</th>
+          <td mat-cell *matCellDef="let e">{{ place(e) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="produto">
+          <th mat-header-cell *matHeaderCellDef scope="col">Produto/plano</th>
+          <td mat-cell *matCellDef="let e">{{ product(e) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef scope="col">Status</th>
+          <td mat-cell *matCellDef="let e"><app-status-chip [status]="e.status" /></td>
+        </ng-container>
+        <ng-container matColumnDef="acoes">
+          <th mat-header-cell *matHeaderCellDef scope="col" class="cell-actions">Ações</th>
+          <td mat-cell *matCellDef="let e" class="cell-actions">
+            <button mat-icon-button type="button" (click)="history(e)" [attr.aria-label]="'Histórico de planos de ' + e.nome" matTooltip="Histórico de planos">
+              <mat-icon aria-hidden="true">history</mat-icon>
+            </button>
+            @if (e.status === 'ATIVO') {
+              <a mat-icon-button [routerLink]="['/clientes', clientId(), 'estabelecimentos', e.id, 'editar']" [attr.aria-label]="'Editar ' + e.nome" matTooltip="Editar">
+                <mat-icon aria-hidden="true">edit</mat-icon>
+              </a>
+              <button mat-icon-button type="button" (click)="inactivate(e)" [attr.aria-label]="'Inativar ' + e.nome" matTooltip="Inativar">
+                <mat-icon aria-hidden="true">block</mat-icon>
+              </button>
+            }
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+    </div>
+  }
+</section>
