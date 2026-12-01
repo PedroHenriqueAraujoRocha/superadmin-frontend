@@ -149,7 +149,7 @@ export class ClientListPage {
   protected inactivate(client: ClientResponse): void {
     openConfirmDialog(this.dialog, {
       title: 'Inativar cliente',
-      message: `Deseja inativar o cliente "${client.razaoSocial}"? O serviço de clientes não permite reativar depois.`,
+      message: `Deseja inativar o cliente "${client.razaoSocial}"? Os estabelecimentos dele também serão inativados e não é possível reativar depois.`,
       confirmLabel: 'Inativar',
       action: () => this.api.delete(client.id),
     })

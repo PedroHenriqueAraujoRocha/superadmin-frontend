@@ -11,9 +11,10 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
-import { Subject, catchError, combineLatest, debounceTime, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
+import { Subject, catchError, combineLatest, debounceTime, distinctUntilChanged, map, of, startWith, switchMap, take } from 'rxjs';
 
 import { CategoryDto, PLANOS, Plano, ProductDto, Status } from '../../api/models';
+import { ClientApi } from '../../api/client.api';
 import { ProductApi } from '../../api/product.api';
 import { asNormalizedError } from '../../core/errors/normalized-error';
 import { NotificationService } from '../../core/notifications/notification.service';
@@ -80,6 +81,7 @@ const PLAN_ORDER: Record<Plano, number> = { BASIC: 0, PLUS: 1, PREMIUM: 2 };
 })
 export class ProductListPage {
   private readonly api = inject(ProductApi);
+  private readonly clientApi = inject(ClientApi);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
@@ -187,11 +189,34 @@ export class ProductListPage {
     this.navigate({ categoria: null, plano: null, status: null, busca: null });
   }
 
-  /** Inativação com confirmação mostrando Plano e Categoria (Requisitos 11.10 a 11.12). */
+  /**
+   * Inativação com confirmação mostrando Plano e Categoria (Requisitos 11.10 a 11.12).
+   * Antes de confirmar, avisa se há estabelecimentos ativos usando o produto. É só um aviso:
+   * o serviço de produtos não conhece os clientes e não bloqueia a inativação.
+   */
   protected inactivate(product: ProductDto): void {
+    this.clientApi
+      .productUsage()
+      .pipe(
+        take(1),
+        // Se o serviço de clientes não responder, o aviso é omitido e a inativação segue normal.
+        map((usage) => usage.find((u) => u.produtoId === product.id)?.total ?? 0),
+        catchError(() => of(0)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((inUse) => this.confirmInactivation(product, inUse));
+  }
+
+  private confirmInactivation(product: ProductDto, inUse: number): void {
+    const warning =
+      inUse === 0
+        ? ''
+        : inUse === 1
+          ? ' Atenção: 1 estabelecimento ativo usa este produto e continuará vinculado a ele.'
+          : ` Atenção: ${inUse} estabelecimentos ativos usam este produto e continuarão vinculados a ele.`;
     openConfirmDialog(this.dialog, {
       title: 'Inativar produto',
-      message: `Deseja inativar o plano ${product.productIdentifier} da categoria ${product.categoriaNome}?`,
+      message: `Deseja inativar o plano ${product.productIdentifier} da categoria ${product.categoriaNome}?${warning}`,
       confirmLabel: 'Inativar',
       action: () => this.api.deleteProduct(product.id),
     })

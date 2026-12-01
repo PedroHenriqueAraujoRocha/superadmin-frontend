@@ -107,3 +107,42 @@ export interface NewUser {
   username: string;
   password: string;
 }
+
+// ------------------------------------------------------- estabelecimentos (serviço client)
+
+/** Estabelecimento de um cliente. Usa um produto/plano do serviço product. */
+export interface EstablishmentDto {
+  id: string;
+  clientId: string;
+  nome: string;
+  cidade?: string | null;
+  uf?: string | null;
+  telefone?: string | null;
+  /** Produto/plano atual, no serviço product */
+  produtoId: number;
+  status: Status;
+  dataCadastro: string;
+  dataAtualizacao: string;
+}
+
+/** Corpo de POST/PUT de estabelecimento. Trocar o produto registra o histórico de planos. */
+export interface EstablishmentInput {
+  nome: string;
+  cidade?: string | null;
+  uf?: string | null;
+  telefone?: string | null;
+  produtoId: number;
+}
+
+/** Um período em que o estabelecimento usou um produto. `dataFim` nula = período atual. */
+export interface PlanHistoryEntry {
+  produtoId: number;
+  dataInicio: string;
+  dataFim: string | null;
+}
+
+/** Quantos estabelecimentos ativos usam um produto. */
+export interface ProductUsage {
+  produtoId: number;
+  total: number;
+}

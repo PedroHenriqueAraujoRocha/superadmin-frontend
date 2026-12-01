@@ -25,4 +25,16 @@ export const CLIENT_ROUTES: Routes = [
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () => import('./client-form.page').then((m) => m.ClientFormPage),
   },
+  {
+    path: ':id/estabelecimentos/novo',
+    title: 'Novo estabelecimento',
+    canDeactivate: [unsavedChangesGuard],
+    loadComponent: () => import('./establishments/establishment-form.page').then((m) => m.EstablishmentFormPage),
+  },
+  {
+    path: ':id/estabelecimentos/:estabelecimentoId/editar',
+    title: 'Editar estabelecimento',
+    canDeactivate: [unsavedChangesGuard],
+    loadComponent: () => import('./establishments/establishment-form.page').then((m) => m.EstablishmentFormPage),
+  },
 ];

@@ -1,6 +1,6 @@
 # Easy Eats: Painel Super Admin
 
-Painel web interno da equipe Easy Eats. Com ele a equipe administra **clientes** (estabelecimentos), **categorias**, **produtos/planos** e **usuários** do painel.
+Painel web interno da equipe Easy Eats. Com ele a equipe administra **clientes** (empresas), os **estabelecimentos** de cada cliente e o produto/plano que cada um usa, **categorias**, **produtos/planos** e **usuários** do painel.
 
 Feito com Angular 21 (standalone components, signals e o novo control flow), Angular Material 3 e TypeScript em modo `strict`. A especificação completa (requisitos, design e tarefas) está em `api-product/.kiro/specs/superadmin-frontend/`.
 
@@ -80,7 +80,9 @@ Os testes incluem:
 - **Testes de componente:**
   - login;
   - listagem e formulário de clientes;
-  - formulário de produto;
+  - estabelecimentos do cliente (lista, formulário e histórico de planos);
+  - formulário de produto e o aviso ao inativar um produto em uso;
+  - Dashboard;
   - inativação de categoria com resposta 409.
 
   Cada teste de componente também roda o **axe-core**, que verifica as regras WCAG A/AA.
@@ -145,6 +147,8 @@ Itens que o painel não resolve sozinho (detalhes na tabela "Fora de escopo" da 
 | Sem edição, papéis (roles) nem perfil super admin de usuários | `joao-vitor1007/user` | Qualquer usuário cadastrado acessa o painel |
 | Product e client não validam o JWT por conta própria | `api-product`, `EasyEats-Project/client` | Protegidos pelo Gateway; não expor as portas 8082/8084 |
 | Erros do product sem mensagem no corpo | `api-product` | O painel usa mensagens próprias por status |
-| Reativação de cliente | `EasyEats-Project/client` | `ClientUpdateRequest` não tem `status` |
+| Reativação de cliente e de estabelecimento | `EasyEats-Project/client` | Só existe inativar (`DELETE`) |
+| Produto do estabelecimento é só uma referência (`produtoId`) | `EasyEats-Project/client` | O client não consulta o serviço de produtos; o painel só oferece produtos ativos |
+| Histórico de planos guarda só produto e período | `EasyEats-Project/client` | Nome e preço mostrados são os atuais do produto |
 | Paginação no servidor para produtos, categorias e usuários | `api-product`, `joao-vitor1007/user` | Busca e paginação feitas no navegador |
 | Vendas, assinaturas e métricas | a definir | O Dashboard usa só números das listagens |

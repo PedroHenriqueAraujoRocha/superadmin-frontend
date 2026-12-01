@@ -75,4 +75,48 @@ describe('ClientApi', () => {
     api.delete('abc').subscribe();
     http.expectOne({ method: 'DELETE', url: '/api/client/client/abc' }).flush(null, { status: 204, statusText: 'No Content' });
   });
-});
+
+  describe('estabelecimentos', () => {
+    const clientId = '3fa85f64-5717-4562-b3fc-2c963f66afa6';
+    const base = `/api/client/client/${clientId}/establishments`;
+
+    it('listEstablishments: GET na rota do cliente', () => {
+      api.listEstablishments(clientId).subscribe();
+      const req = http.expectOne({ method: 'GET', url: base });
+      req.flush([]);
+    });
+
+    it('createEstablishment: POST com campos normalizados (vazios viram null, UF em maiúsculas)', () => {
+      api
+        .createEstablishment(clientId, { nome: ' Loja Centro ', cidade: ' ', uf: 'sc', telefone: '', produtoId: 7 })
+        .subscribe();
+      const req = http.expectOne({ method: 'POST', url: base });
+      expect(req.request.body).toEqual({ nome: 'Loja Centro', cidade: null, uf: 'SC', telefone: null, produtoId: 7 });
+      req.flush({});
+    });
+
+    it('updateEstablishment: PUT com o id codificado e só os campos editáveis', () => {
+      api
+        .updateEstablishment(clientId, 'e-1', { nome: 'Loja', cidade: 'Joinville', uf: '', telefone: '(47) 3000-0000', produtoId: 9 })
+        .subscribe();
+      const req = http.expectOne({ method: 'PUT', url: `${base}/e-1` });
+      expect(req.request.body).toEqual({ nome: 'Loja', cidade: 'Joinville', uf: null, telefone: '(47) 3000-0000', produtoId: 9 });
+      req.flush({});
+    });
+
+    it('getEstablishment, deleteEstablishment, planHistory e productUsage', () => {
+      api.getEstablishment(clientId, 'e-1').subscribe();
+      http.expectOne({ method: 'GET', url: `${base}/e-1` }).flush({});
+
+      api.deleteEstablishment(clientId, 'e-1').subscribe();
+      http.expectOne({ method: 'DELETE', url: `${base}/e-1` }).flush(null, { status: 204, statusText: 'No Content' });
+
+      api.planHistory(clientId, 'e-1').subscribe();
+      http.expectOne({ method: 'GET', url: `${base}/e-1/plan-history` }).flush([]);
+
+      let usage: unknown;
+      api.productUsage().subscribe((u) => (usage = u));
+      http.expectOne({ method: 'GET', url: '/api/client/client/establishments/by-product' }).flush([{ produtoId: 7, total: 3 }]);
+      expect(usage).toEqual([{ produtoId: 7, total: 3 }]);
+    });
+  });});
