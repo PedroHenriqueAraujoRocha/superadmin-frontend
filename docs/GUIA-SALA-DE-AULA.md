@@ -1,4 +1,6 @@
-﻿# Guia: rodar o Easy Eats completo e entrar no painel
+# Guia: rodar o Easy Eats completo e entrar no painel
+
+> **Caminho mais rápido: Docker.** Se o computador tiver o Docker Desktop, o repositório `easyeats-stack` sobe banco, serviços, gateway, painel e o usuário `admin` com um comando só (`docker compose up --build`). O passo a passo manual abaixo serve para quem não pode usar Docker.
 
 Passo a passo para subir os 4 serviços e o painel numa máquina Windows (PowerShell) e fazer o primeiro login.
 
