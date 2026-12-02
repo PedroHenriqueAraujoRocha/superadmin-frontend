@@ -126,7 +126,8 @@ h1[tabindex='-1']:focus {
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 tokens.$space-4;
+  // Espaco entre linhas e colunas: sem ele os campos ficam colados (o rotulo de um encosta no de cima).
+  gap: tokens.$space-4;
 
   .full {
     grid-column: 1 / -1;
