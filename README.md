@@ -141,7 +141,6 @@ Itens que o painel não resolve sozinho (detalhes na tabela "Fora de escopo" da 
 
 | Item | Repositório | Situação |
 |---|---|---|
-| Porta padrão do serviço product é 8080, igual à do Gateway | `api-product` | Rodar com `SERVER_PORT=8082` até ajustar |
 | `GET /usuarios/listar-por-nome/{username}` devolve `password` | `joao-vitor1007/user` | O painel descarta o campo; pedir remoção |
 | Login recebe a senha na URL (query string) | `joao-vitor1007/user` | Pedir aceite de corpo JSON |
 | Sem edição, papéis (roles) nem perfil super admin de usuários | `joao-vitor1007/user` | Qualquer usuário cadastrado acessa o painel |
